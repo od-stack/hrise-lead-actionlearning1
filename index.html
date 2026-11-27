@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action Learning Session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one screen, one job. A sticky timer bar on top, one stage panel below it, step colours from the pre-work sheet. */
+:root{
+  --ink:#0F1B3D; --muted:#53607D; --bg:#F3F5FA; --card:#FFFFFF; --line:#D6DDEA;
+  --s1:#E5603F; --s1t:#FDEBE5;
+  --s2:#2B7DB5; --s2t:#E1EFF9;
+  --s3:#34925A; --s3t:#E1F3E8;
+  --s4:#7352C0; --s4t:#EBE5F8;
+  --s5:#E9A21B; --s5t:#FDF1D3; --s5ink:#3A2A00;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",Arial,sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 64px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(24px,5vw,34px);font-weight:800;text-transform:uppercase;line-height:1}
+h2{font-size:clamp(24px,5vw,32px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 8px}
+.note{font-size:15px;color:var(--muted)}
+button{font-family:var(--display)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--s2);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.top .sub{font:500 12px var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tab{font:700 15px var(--display);background:none;border:0;padding:10px 12px;min-height:44px;color:var(--muted);cursor:pointer;border-radius:7px}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+
+.chip{display:inline-block;font:700 12px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.c1{background:var(--s1)}.c2{background:var(--s2)}.c3{background:var(--s3)}.c4{background:var(--s4)}.c5{background:var(--s5);color:var(--s5ink)}
+.t1{background:var(--s1t)}.t2{background:var(--s2t)}.t3{background:var(--s3t)}.t4{background:var(--s4t)}.t5{background:var(--s5t)}
+.btn{font:700 16px var(--display);border:2px solid var(--ink);background:var(--ink);color:#fff;padding:12px 20px;min-height:48px;border-radius:10px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.small{min-height:40px;padding:8px 14px;font-size:14px}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.4;cursor:default}
+
+/* sticky timer */
+.sticky{position:sticky;top:0;z-index:10;background:var(--bg);padding:6px 0 10px}
+.timer{background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px}
+.timer-row{display:flex;align-items:center;gap:12px}
+.clock{font:800 clamp(44px,12vw,64px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer .info{flex:1;min-width:0}
+.timer .rnd{font:700 13px var(--display);letter-spacing:.05em;text-transform:uppercase;opacity:.8}
+.timer .ph{font:800 20px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer .btn{background:#fff;color:var(--ink);border-color:#fff;min-width:96px}
+.bar{display:flex;gap:3px;margin-top:10px}
+.seg{height:8px;border-radius:3px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0 auto 0 0;width:0}
+.seg.s1 i{background:var(--s1)}.seg.s2 i{background:var(--s2)}.seg.s3 i{background:var(--s3)}.seg.s4 i{background:var(--s4)}.seg.s5 i{background:var(--s5)}
+.pills{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.pill{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:6px 4px;min-height:48px;font:700 13px/1.15 var(--display);cursor:pointer;text-align:center}
+.pill b{display:block;font-size:17px}
+.pill.p1{border-color:var(--s1)}.pill.p2{border-color:var(--s2)}.pill.p3{border-color:var(--s4)}.pill.p4{border-color:var(--s4)}.pill.p5{border-color:var(--s3)}.pill.p6{border-color:var(--s5)}
+.pill[aria-current="true"]{color:#fff}
+.pill.p1[aria-current="true"]{background:var(--s1)}.pill.p2[aria-current="true"]{background:var(--s2)}.pill.p3[aria-current="true"],.pill.p4[aria-current="true"]{background:var(--s4)}.pill.p5[aria-current="true"]{background:var(--s3)}.pill.p6[aria-current="true"]{background:var(--s5);color:var(--s5ink)}
+.pill.done{opacity:.55}
+@media (max-width:520px){.pills{grid-template-columns:repeat(3,1fr)}}
+
+/* stage panel */
+.stage{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.stage-head{padding:16px 18px}
+.stage-head .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px}
+.who{font:700 14px var(--display);letter-spacing:.05em;text-transform:uppercase}
+.stage-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.do{font-size:21px;line-height:1.35}
+.sheet{border-left:5px solid var(--ink);background:var(--bg);padding:10px 14px;border-radius:0 10px 10px 0;font-size:16px}
+.sheet small{display:block;font:700 12px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+ul.tight{margin:4px 0 0;padding-left:22px}
+ul.tight li{margin:4px 0}
+.qs{display:flex;flex-direction:column;gap:6px}
+.qs div{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:18px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair div{border-radius:10px;padding:10px 12px;font-size:16px}
+.pair .bad{background:var(--s1t)}.pair .good{background:var(--s3t)}
+.pair small{display:block;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+@media (max-width:520px){.pair{grid-template-columns:1fr}}
+.nav{display:flex;gap:10px;padding:0 18px 18px}
+.nav .btn{flex:1}
+.nav .btn.main{flex:2}
+
+/* help drawers */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px}
+summary{font:700 16px var(--display);padding:14px 16px;cursor:pointer;min-height:48px}
+details>div{padding:0 16px 16px}
+.rounds{display:flex;gap:6px;margin:6px 0 10px}
+.rounds button[aria-pressed="true"]{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.lens{border-radius:10px;padding:10px 14px;margin-top:8px}
+.lens b{font-family:var(--display)}
+.lens span{color:var(--muted);font-size:14px}
+
+/* commit form */
+label{display:block;font:700 15px var(--display);margin:10px 0 4px}
+textarea,input[type=text]{width:100%;font:17px var(--body);color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+textarea{min-height:70px}
+
+/* done */
+.done-box{text-align:center;padding:26px 18px;display:flex;flex-direction:column;gap:12px;align-items:center}
+
+/* facilitator */
+.fbar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.fbar .big{font:800 34px var(--display);font-variant-numeric:tabular-nums}
+.fbar .sp{flex:1}
+.fbar .btn{background:#fff;color:var(--ink);border-color:#fff}
+.fbar .btn.ghost{background:transparent;color:#fff}
+.now-card{border-radius:14px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.now-card .head{padding:16px 18px;background:var(--ink);color:#fff}
+.now-card .head .t{font:700 13px var(--display);letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.now-card .head h2{margin-top:2px}
+.now-card .body{padding:16px 18px}
+.say{border-left:5px solid var(--s2);background:var(--s2t);padding:10px 14px;border-radius:0 10px 10px 0;margin-top:12px}
+.next{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--card);border:1px dashed var(--muted)}
+.fnav{display:flex;gap:10px;margin-top:12px}
+.fnav .btn{flex:1}
+.mini{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:16px}
+.mini:last-child{border-bottom:0}
+.mini .tm{font:800 15px var(--display);font-variant-numeric:tabular-nums}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:17px}
+.check input{margin-top:5px;width:20px;height:20px;accent-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.quote{background:var(--s1t);border-radius:12px;padding:16px 20px;font:700 19px/1.35 var(--display);text-align:center}
+@media (prefers-reduced-motion:no-preference){.stage{animation:in .25s ease}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Action Learning</h1><div class="sub">Leadership session · 180 min</div></div>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" role="tab" id="tab-round" aria-selected="true">Round</button>
+      <button class="tab" role="tab" id="tab-card" aria-selected="false">My card</button>
+      <button class="tab" role="tab" id="tab-run" aria-selected="false">Run</button>
+      <button class="tab" role="tab" id="tab-prep" aria-selected="false">Prepare</button>
+    </div>
+  </div>
+
+  <!-- ============ ROUND GUIDE ============ -->
+  <section id="v-round" role="tabpanel" aria-labelledby="tab-round">
+    <div class="sticky">
+      <div class="timer">
+        <div class="timer-row">
+          <div class="clock" id="tClock">02:00</div>
+          <div class="info"><div class="rnd" id="tRound"></div><div class="ph" id="tPhase"></div></div>
+          <button class="btn" id="bStart">Start</button>
+        </div>
+        <div class="bar" id="tBar" aria-hidden="true"></div>
+      </div>
+      <div class="pills" id="pills" role="group" aria-label="Round stages"></div>
+    </div>
+
+    <div class="stage" id="stage"></div>
+
+    <details>
+      <summary>Who does what in this round</summary>
+      <div>
+        <div class="rounds" id="roundBtns"></div>
+        <div class="tablewrap"><table><thead><tr><th>Role</th><th>Who</th><th>Job</th></tr></thead><tbody id="roleRows"></tbody></table></div>
+        <p class="note" style="margin-top:8px">The timekeeper starts the timer and shares their screen. Each room runs its own timer.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Help with questions</summary>
+      <div>
+        <p><b>Ask, do not advise.</b> If your question starts with “Why don’t you…” or “Have you tried…”, change it.</p>
+        <div class="pair" style="margin-bottom:8px"><div class="bad"><small>Advice in disguise</small>“Have you talked to Ali about it?”</div><div class="good"><small>Open question</small>“What would a conversation with Ali make possible?”</div></div>
+        <div class="pair" style="margin-bottom:8px"><div class="bad"><small>Advice in disguise</small>“Why don’t you delegate more?”</div><div class="good"><small>Open question</small>“What stops you from handing this over?”</div></div>
+        <p style="margin-top:12px"><b>Stuck? Use a lens from Module 1.</b></p>
+        <div class="lens t4"><b>Leadership agility</b> <span>Expert, Achiever, Catalyst</span><ul class="tight"><li>Which style are you using here?</li><li>What would a Catalyst do?</li><li>What are we really overlooking?</li></ul></div>
+        <div class="lens t2"><b>Cynefin</b> <span>What kind of problem is this?</span><ul class="tight"><li>Is it clear, complicated, complex or chaotic?</li><li>What small experiment could teach you more?</li></ul></div>
+        <div class="lens t1"><b>Accountability Ladder</b> <span>Above or below the line</span><ul class="tight"><li>Which step are you on today?</li><li>What would “Own it” sound like here?</li></ul></div>
+        <div class="lens t3"><b>Psychological safety</b> <span>Can people speak up?</span><ul class="tight"><li>What stops people from raising this?</li><li>Whose voice is missing?</li></ul></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ MY CARD ============ -->
+  <section id="v-card" role="tabpanel" aria-labelledby="tab-card" hidden>
+    <div class="card">
+      <h2>My Action Learning card</h2>
+      <p class="note">You write it, you keep it. Notes stay on this device. At the end, download the PDF. Share it with your group only if you want to.</p>
+      <label for="c_name">My name</label>
+      <input type="text" id="c_name" data-k="name" autocomplete="off">
+      <div style="margin-top:16px"><span class="chip c1">Step 1 · Identify</span>
+        <label for="c_ch">My challenge</label><textarea id="c_ch" data-k="ch"></textarea></div>
+      <div style="margin-top:16px"><span class="chip c3">Step 3 · Take Ownership</span>
+        <label for="c_bh">The leadership behaviour I will change</label><textarea id="c_bh" data-k="bh"></textarea></div>
+      <div style="margin-top:16px"><span class="chip c4">Step 4 · Question</span>
+        <label for="c_bq">The best question I heard</label><textarea id="c_bq" data-k="bq"></textarea>
+        <label for="c_av">The question I avoided asking myself</label><textarea id="c_av" data-k="av"></textarea></div>
+      <div style="margin-top:16px"><span class="chip c5">Step 5 · Commit</span>
+        <label for="c_f1">Through this Action Learning experience, I learned…</label><textarea id="c_f1" data-k="f1"></textarea>
+        <label for="c_f2">My one action for the next 30 days</label><textarea id="c_f2" data-k="f2"></textarea>
+        <label for="c_f3">How I will know it worked</label><textarea id="c_f3" data-k="f3"></textarea>
+        <label for="c_f4">My buddy for check-in</label><input type="text" id="c_f4" data-k="f4" autocomplete="off"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
+        <button class="btn" id="bPdf">Download PDF</button>
+        <button class="btn ghost" id="bCopy">Copy text</button>
+      </div>
+      <p class="note" id="cardMsg" role="status" style="margin-top:8px"></p>
+      <textarea id="copyBox" readonly hidden aria-label="Card text to copy" style="margin-top:8px"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ RUN SESSION ============ -->
+  <section id="v-run" role="tabpanel" aria-labelledby="tab-run" hidden>
+    <div class="fbar">
+      <div class="big" id="fClock">0:00:00</div>
+      <div class="sp"></div>
+      <button class="btn" id="fStart">Start</button>
+      <button class="btn ghost" id="fReset">Reset</button>
+    </div>
+    <div class="now-card" id="nowCard"></div>
+    <div class="next" id="nextCard"></div>
+    <div class="fnav">
+      <button class="btn ghost" id="fBack">Previous block</button>
+      <button class="btn" id="fNext">Next block</button>
+    </div>
+    <details>
+      <summary>All blocks</summary>
+      <div id="allBlocks"></div>
+    </details>
+  </section>
+
+  <!-- ============ PREPARE ============ -->
+  <section id="v-prep" role="tabpanel" aria-labelledby="tab-prep" hidden>
+    <div class="card">
+      <h2 style="margin-bottom:8px">Before the session</h2>
+      <label class="check"><input type="checkbox"> <span>Collect pre-work sheets (a simple form is enough).</span></label>
+      <label class="check"><input type="checkbox"> <span>Check each challenge: real and current, inside their influence, complex, important enough.</span></label>
+      <label class="check"><input type="checkbox"> <span>If a challenge starts with “my team / the other department…”, send one line: “What is your role in this?”</span></label>
+      <label class="check"><input type="checkbox"> <span>Build sets of 4 from different functions (Influence across boundaries).</span></label>
+      <label class="check"><input type="checkbox"> <span>Create breakout rooms. Add a coach to each room if you can.</span></label>
+      <label class="check"><input type="checkbox"> <span>Send the Round guide link to everyone.</span></label>
+      <label class="check"><input type="checkbox"> <span>Plan for people without pre-work: 5 min of silent writing, or they start as question askers.</span></label>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:8px">Watch for in the rooms</h2>
+      <ul class="tight">
+        <li><b>Advice sneaks in.</b> Say: “Can you turn that into a question?”</li>
+        <li><b>The presenter starts solving.</b> Remind them: problem first, solution later.</li>
+        <li><b>Silence.</b> It is fine. Count to ten before you help.</li>
+        <li><b>Below-the-line words.</b> Blame, excuses, “they never…”. Ask the Ladder question.</li>
+        <li><b>Time overruns.</b> Protect the Commit stage. It is where the learning is captured.</li>
+        <li><b>Observers who ask.</b> Observers watch the quality of questions. They do not ask.</li>
+      </ul>
+    </div>
+    <div class="quote">“Great leaders do not always have the best answers. They ask the questions that unlock new thinking.”</div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  function $(id){return document.getElementById(id)}
+  function pad(n){return (n<10?'0':'')+n}
+  function mmss(s){s=Math.max(0,Math.ceil(s));return pad(Math.floor(s/60))+':'+pad(s%60)}
+  function hmmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+  function hm(min){return Math.floor(min/60)+':'+pad(min%60)}
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  var STEP={1:'Identify',2:'Explore',3:'Take Ownership',4:'Question',5:'Commit'};
+  function chip(s){return '<span class="chip c'+s+'">Step '+s+' · '+STEP[s]+'</span>'}
+
+  /* ---------- tabs ---------- */
+  var VIEWS=['round','card','run','prep'];
+  function showView(n){VIEWS.forEach(function(v){$('v-'+v).hidden=(v!==n);$('tab-'+v).setAttribute('aria-selected',v===n?'true':'false')})}
+  VIEWS.forEach(function(v){$('tab-'+v).addEventListener('click',function(){showView(v);try{history.replaceState(null,'','#'+v)}catch(e){}})});
+  function fromHash(){var h=(location.hash||'').replace('#','');showView(VIEWS.indexOf(h)>=0?h:'round')}
+  window.addEventListener('hashchange',fromHash);fromHash();
+
+  /* ---------- round stages ---------- */
+  var STAGES=[
+    {short:'Present',name:'Present your challenge',min:2,step:1,who:'Presenter speaks',
+     doit:'Read your challenge in 2–3 sentences. Talk about the problem only, not the solution.',
+     sheet:'Step 1 · Describe your challenge in 2–3 sentences. Why is it important to you and your team?',
+     extra:'<ul class="tight"><li><b>Everyone else:</b> listen. Do not speak yet.</li></ul>',
+     field:{k:'ch',label:'My challenge in one line (goes to my card)'}},
+    {short:'Clarify',name:'Clarify the facts',min:3,step:2,who:'Everyone else asks',
+     doit:'Ask short questions to understand the situation. Facts only. No opinions yet.',
+     sheet:'Step 2 · The presenter answers from their stakeholders and “what I have already tried”.',
+     extra:'<div class="qs"><div>Who is involved?</div><div>What have you already tried?</div><div>What happened last time?</div><div>Who else is affected?</div></div>'},
+    {short:'Ask',name:'Ask open questions',min:8,step:4,who:'Everyone else asks',
+     doit:'Ask open questions only. The presenter listens and takes notes. No advice, no stories about yourself.',
+     sheet:'Step 4 · What am I not seeing? Which perspectives are missing?',
+     extra:'<div class="pair"><div class="bad"><small>Advice in disguise</small>“Why don’t you delegate more?”</div><div class="good"><small>Open question</small>“What stops you from handing this over?”</div></div><p class="note">More lenses are under “Help with questions” below.</p>',
+     field:{k:'bq',label:'The best question I heard (goes to my card)'}},
+    {short:'Reflect',name:'Your own questions',min:3,step:4,who:'Presenter speaks',
+     doit:'Read the 3 questions you prepared. Pick the one that matters most. Which one did you avoid asking yourself?',
+     sheet:'Step 4 · Prepare 3 powerful, open-ended questions.',
+     extra:'<div class="qs"><div>What am I not seeing?</div><div>What questions have I avoided asking?</div><div>What different perspectives could help?</div></div>',
+     field:{k:'av',label:'The question I avoided asking myself (goes to my card)'}},
+    {short:'Own it',name:'Take ownership',min:4,step:3,who:'Presenter speaks',
+     doit:'Look at the 2 leadership behaviours you wrote. After what you heard, keep one or change one.',
+     sheet:'Step 3 · Identify 2 leadership behaviours you could change to make progress.',
+     extra:'<div class="qs"><div>What is my role in this challenge?</div><div>What is within my control?</div><div>What could I do differently as a leader?</div></div>',
+     field:{k:'bh',label:'The behaviour I will change (goes to my card)'}},
+    {short:'Commit',name:'Commit',min:5,step:5,who:'Presenter, then the set',
+     doit:'Presenter: choose one action for the next 30 days. Set: tell the presenter which question landed best.',
+     sheet:'Step 5 · Through this Action Learning experience, I want to learn…',
+     form:true,
+     extra:''}
+  ];
+  var idx=0,remaining=STAGES[0].min*60,running=false,endAt=0,tick=null,round=1,finished=false;
+  var bar=$('tBar'),pills=$('pills');
+  STAGES.forEach(function(p,i){
+    var seg=document.createElement('div');seg.className='seg s'+p.step;seg.style.flex=p.min;seg.innerHTML='<i></i>';bar.appendChild(seg);
+    var b=document.createElement('button');b.className='pill p'+(i+1);b.innerHTML='<b>'+(i+1)+'</b>'+p.short;
+    b.setAttribute('aria-label','Stage '+(i+1)+': '+p.name+', '+p.min+' minutes');
+    b.addEventListener('click',function(){finished=false;go(i)});
+    pills.appendChild(b);
+  });
+
+  function fieldHtml(f){return '<div><label for="s_'+f.k+'">'+f.label+'</label><textarea id="s_'+f.k+'" data-k="'+f.k+'"></textarea></div>'}
+  function formHtml(){
+    return '<div><label for="s_f1">Through this Action Learning experience, I learned…</label><textarea id="s_f1" data-k="f1"></textarea>'+
+      '<label for="s_f2">My one action for the next 30 days</label><textarea id="s_f2" data-k="f2"></textarea>'+
+      '<label for="s_f3">How I will know it worked</label><textarea id="s_f3" data-k="f3"></textarea>'+
+      '<label for="s_f4">My buddy for check-in</label><input type="text" id="s_f4" data-k="f4" autocomplete="off">'+
+      '<div style="margin-top:12px"><button class="btn small" id="bOpenCard">Open my card and download PDF</button></div>'+
+      '<p class="note" style="margin-top:8px">Your notes stay on this device. Download your PDF before you close the page.</p></div>';
+  }
+  function bindFields(root){
+    Array.prototype.forEach.call(root.querySelectorAll('[data-k]'),function(el){
+      var v=store('al_'+el.dataset.k);if(v)el.value=v;
+      el.addEventListener('input',function(){
+        store('al_'+el.dataset.k,el.value);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-k="'+el.dataset.k+'"]'),function(o){if(o!==el)o.value=el.value});
+      });
+    });
+  }
+  function renderStage(){
+    var st=$('stage');
+    if(finished){
+      var more=round<4;
+      st.innerHTML='<div class="done-box t3"><h2>Round '+round+' complete</h2><p class="do">Thank the presenter. Swap roles now.</p>'+
+        '<button class="btn" id="bNextRound">'+(more?'Start round '+(round+1):'Back to the main room')+'</button>'+
+        '<button class="btn ghost" id="bAgain">Go back to stage 6</button></div>';
+      $('bNextRound').addEventListener('click',function(){
+        if(more){round++;finished=false;paintRoles();go(0)}
+        else{$('bNextRound').textContent='Wait for the facilitator';}
+      });
+      $('bAgain').addEventListener('click',function(){finished=false;go(STAGES.length-1)});
+      return;
+    }
+    var p=STAGES[idx];
+    st.innerHTML=
+      '<div class="stage-head t'+p.step+'"><div class="row">'+chip(p.step)+'<span class="who">'+p.who+'</span></div><h2>'+(idx+1)+'. '+p.name+'</h2></div>'+
+      '<div class="stage-body"><div class="do">'+p.doit+'</div>'+
+      '<div class="sheet"><small>From your pre-work sheet</small>'+p.sheet+'</div>'+
+      (p.extra||'')+(p.field?fieldHtml(p.field):'')+(p.form?formHtml():'')+'</div>'+
+      '<div class="nav"><button class="btn ghost" id="bBack"'+(idx===0?' disabled':'')+'>Back</button>'+
+      '<button class="btn main" id="bNext">'+(idx===STAGES.length-1?'Finish round':'Next: '+STAGES[idx+1].short)+'</button></div>';
+    $('bBack').addEventListener('click',function(){go(idx-1)});
+    $('bNext').addEventListener('click',function(){if(idx===STAGES.length-1)endRound();else go(idx+1)});
+    bindFields(st);
+    var oc=$('bOpenCard');if(oc)oc.addEventListener('click',function(){showView('card');try{history.replaceState(null,'','#card')}catch(e){}window.scrollTo(0,0)});
+  }
+  function paintBar(){
+    $('tRound').textContent='Round '+round+' of 4 · Presenter: Person '+round;
+    $('tPhase').textContent=finished?'Round complete':(idx+1)+'. '+STAGES[idx].name;
+    $('tClock').textContent=mmss(finished?0:remaining);
+    var segs=bar.children,ps=pills.children;
+    for(var i=0;i<STAGES.length;i++){
+      var w=finished?100:(i<idx?100:(i===idx?(1-remaining/(STAGES[i].min*60))*100:0));
+      segs[i].firstChild.style.width=w+'%';
+      if(!finished&&i===idx)ps[i].setAttribute('aria-current','true');else ps[i].removeAttribute('aria-current');
+      ps[i].classList.toggle('done',finished||i<idx);
+    }
+    $('bStart').textContent=running?'Pause':((remaining<STAGES[idx].min*60||idx>0)&&!finished?'Resume':'Start');
+  }
+  function go(i){
+    idx=Math.max(0,Math.min(STAGES.length-1,i));
+    remaining=STAGES[idx].min*60;
+    if(running)endAt=Date.now()+remaining*1000;
+    renderStage();paintBar();
+    var s=document.querySelector('.sticky');if(s&&window.scrollY>s.offsetHeight)window.scrollTo(0,0);
+  }
+  function endRound(){running=false;clearInterval(tick);finished=true;remaining=0;renderStage();paintBar()}
+  function loop(){
+    if(!running)return;
+    remaining=(endAt-Date.now())/1000;
+    if(remaining<=0){
+      if(idx<STAGES.length-1){go(idx+1);return}
+      endRound();return;
+    }
+    $('tClock').textContent=mmss(remaining);
+    bar.children[idx].firstChild.style.width=((1-remaining/(STAGES[idx].min*60))*100)+'%';
+  }
+  $('bStart').addEventListener('click',function(){
+    if(running){running=false;clearInterval(tick);paintBar();return}
+    if(finished){finished=false;idx=0;remaining=STAGES[0].min*60;renderStage()}
+    running=true;endAt=Date.now()+remaining*1000;clearInterval(tick);tick=setInterval(loop,250);paintBar();
+  });
+
+  /* ---------- my card ---------- */
+  bindFields($('v-card'));
+  function val(k){var e=document.querySelector('[data-k="'+k+'"]');return e?e.value.trim():''}
+  var CARD=[
+    {step:1,title:'Step 1 · Identify',items:[['My challenge','ch']]},
+    {step:3,title:'Step 3 · Take Ownership',items:[['The leadership behaviour I will change','bh']]},
+    {step:4,title:'Step 4 · Question',items:[['The best question I heard','bq'],['The question I avoided asking myself','av']]},
+    {step:5,title:'Step 5 · Commit',items:[['Through this Action Learning experience, I learned...','f1'],['My one action for the next 30 days','f2'],['How I will know it worked','f3'],['My buddy for check-in','f4']]}
+  ];
+  function cardText(){
+    var t='ACTION LEARNING · MY CARD\n'+(val('name')?'Name: '+val('name')+'\n':'')+'\n';
+    CARD.forEach(function(sec){t+=sec.title+'\n';sec.items.forEach(function(it){t+='- '+it[0]+': '+(val(it[1])||'-')+'\n'});t+='\n'});
+    return t;
+  }
+  function say(m){$('cardMsg').textContent=m}
+  $('bCopy').addEventListener('click',function(){
+    var t=cardText(),box=$('copyBox');box.value=t;
+    function manual(){box.hidden=false;box.focus();box.select();say('Press Ctrl+C (Cmd+C on Mac) to copy.')}
+    try{navigator.clipboard.writeText(t).then(function(){say('Copied.');box.hidden=true},manual)}catch(e){manual()}
+  });
+  var RGB={1:[229,96,63],2:[43,125,181],3:[52,146,90],4:[115,82,192],5:[233,162,27]};
+  function buildPdf(){
+    var J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
+    var d=new J({unit:'mm',format:'a4'}),W=210,M=18,TW=W-2*M,y=M,page=1;
+    var date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    function footer(){d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(83,96,125);d.text('Action Learning · Leadership session · '+date,M,290);d.text('Page '+page,W-M,290,{align:'right'})}
+    function need(h){if(y+h>282){footer();d.addPage();page++;y=M}}
+    d.setFont('helvetica','bold');d.setFontSize(24);d.setTextColor(15,27,61);d.text('ACTION LEARNING',M,y+8);y+=14;
+    d.setFont('helvetica','normal');d.setFontSize(12);d.setTextColor(83,96,125);d.text('My card',M,y);y+=7;
+    if(val('name')){d.setFontSize(13);d.setTextColor(15,27,61);d.text(val('name'),M,y);y+=7}
+    d.setFontSize(10);d.setTextColor(83,96,125);d.text(date,M,y);y+=10;
+    CARD.forEach(function(sec){
+      need(18);
+      var c=RGB[sec.step];d.setFillColor(c[0],c[1],c[2]);d.rect(M,y,TW,8,'F');
+      d.setFont('helvetica','bold');d.setFontSize(11);
+      if(sec.step===5)d.setTextColor(58,42,0);else d.setTextColor(255,255,255);
+      d.text(sec.title.toUpperCase(),M+3,y+5.5);y+=13;
+      sec.items.forEach(function(it){
+        var v=val(it[1]);
+        d.setFont('helvetica','bold');d.setFontSize(11);
+        var lab=d.splitTextToSize(it[0],TW);need(lab.length*5+8);
+        d.setTextColor(83,96,125);d.text(lab,M,y);y+=lab.length*5;
+        d.setFont('helvetica','normal');d.setFontSize(12);
+        var lines=d.splitTextToSize(v||'-',TW);
+        d.setTextColor(15,27,61);
+        lines.forEach(function(ln){need(6);d.text(ln,M,y);y+=5.8});
+        y+=5;
+      });
+      y+=3;
+    });
+    footer();
+    return d;
+  }
+  $('bPdf').addEventListener('click',function(){
+    var doc=buildPdf();
+    if(!doc){say('The PDF tool did not load. Use Copy text instead.');return}
+    var dl;
+    try{dl=window.claude&&window.claude.use?window.claude.use('downloads'):null}catch(e){dl=null}
+    Promise.resolve(dl).then(function(d){
+      var nm=(val('name')||'My').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,'-')||'My';
+      if(!d){
+        /* Standalone hosting (for example GitHub Pages): normal browser download. */
+        try{
+          var url=URL.createObjectURL(doc.output('blob')),a=document.createElement('a');
+          a.href=url;a.download=nm+'-Action-Learning-Card.pdf';document.body.appendChild(a);a.click();
+          setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1000);say('PDF downloaded.');
+        }catch(e){say('Could not download here. Use Copy text instead.')}
+        return;
+      }
+      return d.save({filename:nm+'-Action-Learning-Card.pdf',data:doc.output('blob')}).then(function(){say('Saved.')},function(err){
+        var c=err&&err.code;
+        say(c==='declined'?'Download cancelled. You can try again.':'Could not download here. Use Copy text instead.');
+      });
+    });
+  });
+
+  /* ---------- roles ---------- */
+  function paintRoles(){
+    var p=function(o){return 'Person '+(((round-1+o)%4)+1)};
+    var rows=[['Presenter',p(0),'Shares the challenge. Listens during questions.'],['Observer',p(1),'Does not ask. Watches question quality. Shares one insight at the end.'],['Timekeeper',p(2),'Runs the timer. Also asks questions.'],['Asker',p(3),'Asks clarifying and open questions.']];
+    $('roleRows').innerHTML=rows.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'}).join('');
+    var bs=$('roundBtns').children;for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',(i+1)===round?'true':'false');
+    paintBar();
+  }
+  for(var r=1;r<=4;r++){(function(r){
+    var b=document.createElement('button');b.className='btn ghost small';b.textContent='Round '+r;
+    b.addEventListener('click',function(){round=r;finished=false;paintRoles();go(0)});
+    $('roundBtns').appendChild(b);
+  })(r)}
+  renderStage();paintRoles();
+
+  /* ---------- run session ---------- */
+  var BLOCKS=[
+    {start:0,dur:15,title:'Opening',steps:[5],items:[
+      'Welcome. Say why: “Today you work on your own real challenge. We do not give advice. We ask questions.”',
+      'Check-in: everyone types their Step 5 sentence in the chat: “Through this Action Learning experience, I want to learn…”',
+      'Agree the set rules: questions only, what is said here stays here, one voice at a time, silence is fine.',
+      'Remind them of the Module 1 lenses: leadership agility, Cynefin, Accountability Ladder, psychological safety.']},
+    {start:15,dur:20,title:'Demo round (fishbowl)',steps:[1,2,4],items:[
+      'Ask for one volunteer. They read Step 1 aloud in 2 minutes.',
+      'Run the first stages live, with you and two participants asking. Stop after about 4 minutes.',
+      'Ask the group: “Which questions were real questions? Which were advice in disguise?”',
+      'Show the Round guide: the six stages and the timer.'],
+      say:'“A good question makes the presenter stop and think. If they can answer with ‘yes’ or ‘no’, try again.”'},
+    {start:35,dur:5,title:'Set up the rooms',steps:[],items:[
+      'Share the Round guide link. Check that each room has 4 people.',
+      'Rooms agree the order of presenters and the roles for Round 1.',
+      'Give the return time for the break: 1:30.']},
+    {start:40,dur:50,title:'Rounds 1 and 2',steps:[1,2,4,3,5],items:[
+      '25 minutes per round. Each round follows the six stages in the Round guide.',
+      'Visit each room for about two minutes. Listen, do not lead.',
+      'Broadcast at 1:25: “Finish your Commit stage. Back at 1:40 after the break.”']},
+    {start:90,dur:10,title:'Break',steps:[],items:['Ask the next presenters to read their Step 1 and Step 4 answers again.']},
+    {start:100,dur:50,title:'Rounds 3 and 4',steps:[1,2,4,3,5],items:[
+      'Roles rotate. Same six stages.',
+      'Look for rooms that run late. Ask them to protect the Commit stage.',
+      'Broadcast at 2:25: “Finish your round. Back in the main room at 2:30.”']},
+    {start:150,dur:20,title:'Plenary',steps:[],items:[
+      'Each observer shares one thing they noticed about the questions that helped most.',
+      'Ask: “Which step of the Accountability Ladder did your challenge start on?”',
+      'Ask: “What will you do differently with your team next week?”',
+      'Link to the competencies: common leadership language, influence across boundaries, seeing beyond your function, accountability.']},
+    {start:170,dur:10,title:'Close',steps:[5],items:[
+      'Everyone completes the Commit stage fields in the Round guide: what I learned, one action, how I will know, my buddy.',
+      'Use the Step 5 questions: “What did I discover about myself as a leader? What would success look like for me?”',
+      'Name the next step: the reflection assignment and the 1:1 coaching.']}
+  ];
+  var elapsed=0,fBase=0,fStart=0,fRun=false,fTick=null,manualIdx=null;
+  function curIdx(){
+    if(manualIdx!==null)return manualIdx;
+    var m=elapsed/60;for(var i=0;i<BLOCKS.length;i++){if(m>=BLOCKS[i].start&&m<BLOCKS[i].start+BLOCKS[i].dur)return i}
+    return elapsed===0?0:BLOCKS.length-1;
+  }
+  function fPaint(){
+    $('fClock').textContent=hmmss(elapsed);
+    var i=curIdx(),b=BLOCKS[i],end=(b.start+b.dur)*60,left=end-elapsed;
+    $('nowCard').innerHTML=
+      '<div class="head"><div class="t">'+hm(b.start)+' – '+hm(b.start+b.dur)+' · '+b.dur+' min · block '+(i+1)+' of '+BLOCKS.length+'</div><h2>'+b.title+'</h2>'+
+      '<div class="t" style="margin-top:6px">'+(fRun||elapsed>0?(left>0?mmss(left)+' left in this block':'Block time is over'):'Press Start when the session begins')+'</div></div>'+
+      '<div class="body">'+(b.steps.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+b.steps.map(chip).join('')+'</div>':'')+
+      '<ul class="tight" style="font-size:19px">'+b.items.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>'+
+      (b.say?'<div class="say">'+b.say+'</div>':'')+'</div>';
+    var n=BLOCKS[i+1];
+    $('nextCard').innerHTML=n?'<div><span class="note">Next</span><br><b>'+n.title+'</b></div><div class="note">'+hm(n.start)+' · '+n.dur+' min</div>':'<div><b>This is the last block.</b></div>';
+    $('fBack').disabled=i===0;$('fNext').disabled=i===BLOCKS.length-1;
+    $('fStart').textContent=fRun?'Pause':(elapsed>0?'Resume':'Start');
+  }
+  function jump(i){
+    i=Math.max(0,Math.min(BLOCKS.length-1,i));
+    elapsed=BLOCKS[i].start*60;fBase=elapsed;fStart=Date.now();manualIdx=null;fPaint();
+  }
+  function fLoop(){elapsed=fBase+(Date.now()-fStart)/1000;fPaint()}
+  $('fStart').addEventListener('click',function(){
+    if(fRun){fRun=false;clearInterval(fTick);fPaint();return}
+    fRun=true;fBase=elapsed;fStart=Date.now();clearInterval(fTick);fTick=setInterval(fLoop,500);fPaint();
+  });
+  $('fReset').addEventListener('click',function(){fRun=false;clearInterval(fTick);elapsed=0;fBase=0;manualIdx=null;fPaint()});
+  $('fNext').addEventListener('click',function(){jump(curIdx()+1)});
+  $('fBack').addEventListener('click',function(){jump(curIdx()-1)});
+  $('allBlocks').innerHTML=BLOCKS.map(function(b,i){
+    return '<div class="mini"><span class="tm">'+hm(b.start)+'</span><span>'+b.title+'</span><button class="btn ghost small" data-i="'+i+'">Go</button></div>';
+  }).join('');
+  $('allBlocks').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-i]');if(!b)return;
+    jump(+b.dataset.i);window.scrollTo(0,0);
+  });
+  fPaint();
+})();
+</script>
+</body>
+</html>
